@@ -1,0 +1,54 @@
+
+
+<main>
+    <div class="auth wrap">
+        <section class="rise">
+            <a routerLink="/" class="tag">Cameroon National Blood Grid</a>
+            <h1>LifeLink 237</h1>
+            <h3 class="t">National Blood Transfusion Service (NBTS / CNTS)</h3>
+            <p>High-reliability emergency blood banking, cold-chain telemetry, and hemovigilance dispatch across all
+                10 regions.</p>
+            <ul>
+                <li><span class="ico"><span class="ms" aria-hidden="true">qr_code_2</span></span>
+                    <div><b>ISBT-128 &amp; ISO 15189 Compliant</b><br><small>Global blood unit traceability &amp;
+                            clinical lab standards</small></div>
+                </li>
+                <li><span class="ico"><span class="ms" aria-hidden="true">gavel</span></span>
+                    <div><b>Cameroon Law No. 2010/013 Encrypted</b><br><small>End-to-end sovereign health data
+                            protection</small></div>
+                </li>
+                <li><span class="ico r"><span class="ms" aria-hidden="true">fingerprint</span></span>
+                    <div><b>Zero-Knowledge Biometric Guard</b><br><small>Hardware-backed FIDO2 &amp; clinical
+                            session isolation</small></div>
+                </li>
+            </ul>
+        </section>
+        <form class="rise d1" action="#" method="post">
+            <h2>Sign In to LifeLink 237</h2>
+            <p>Select your operational role to access the regional blood grid.</p>
+            <fieldset>
+                <legend>Operational role</legend>
+                <label><input type="radio" name="role" checked><span><span class="ms"
+                            aria-hidden="true">local_hospital</span>Hospital / Blood Bank</span></label>
+                <label><input type="radio" name="role"><span><span class="ms"
+                            aria-hidden="true">local_shipping</span>Bio-Courier</span></label>
+                <label><input type="radio" name="role"><span><span class="ms"
+                            aria-hidden="true">volunteer_activism</span>Voluntary Donor</span></label>
+                <label><input type="radio" name="role"><span><span class="ms"
+                            aria-hidden="true">account_balance</span>Ministry / NBTS</span></label>
+            </fieldset>
+            <label for="u">National ID / Staff Email / Donor Hash</label>
+            <input id="u" name="user" placeholder="LNK-23709 or dr.meka@minsante.cm" autocomplete="username" required>
+            <div class="row">
+                <label for="p">Password / PIN</label>
+                <a class="t" routerLink="/contact">Forgot credentials?</a>
+            </div>
+            <input id="p" type="password" name="password" placeholder="••••••••••••" autocomplete="current-password" required>
+            <label class="check"><input type="checkbox" name="remember"> Remember this workstation (8h clinical session)</label>
+            <button class="btn">Sign In <span class="ms" aria-hidden="true">arrow_forward</span></button>
+            <p class="or">or</p>
+            <button type="button" class="btn ghost"><span class="ms" aria-hidden="true">fingerprint</span> Sign in with Hardware FIDO2 / Biometric Token</button>
+            <p class="or">New voluntary donor? <a class="red" routerLink="/contact"><b>Register for a Digital Donor Passport</b></a></p>
+        </form>
+    </div>
+</main>

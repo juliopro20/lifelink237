@@ -1,0 +1,27 @@
+<header class="wrap">
+  <a class="logo" routerLink="/">
+    <span class="ms" aria-hidden="true">water_drop</span>
+    <span>LifeLink 237<small>Cameroon NBTS Network</small></span>
+  </a>
+
+  <input type="checkbox" id="menu" aria-label="Open menu">
+  <label for="menu" class="burger" aria-label="Toggle navigation">
+    <span class="ms" aria-hidden="true">menu</span>
+  </label>
+
+  <nav class="nav">
+    <ul>
+      <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a></li>
+      <li><a routerLink="/drives" routerLinkActive="active">Active Blood Drives</a></li>
+      <li><a routerLink="/about" routerLinkActive="active">About</a></li>
+      <li><a routerLink="/faq" routerLinkActive="active">FAQ</a></li>
+      <li><a routerLink="/contact" routerLinkActive="active">Contact</a></li>
+    </ul>
+
+    <div class="acts">
+      <span class="lang">EN | FR</span>
+      <a class="t" routerLink="/signin" routerLinkActive="active">Sign In</a>
+      <a class="btn" routerLink="/signin">Register / Donate Blood</a>
+    </div>
+  </nav>
+</header>
