@@ -1,0 +1,138 @@
+<app-portal-shell portal="hospital" title="Emergency SOS Requisition" badge="Emergency" badgeTone="red" [meta]="meta()">
+  <div class="grid grid-cols-[minmax(0,1fr)_300px] items-start gap-8 max-[1100px]:grid-cols-1">
+    <section class="ll-card" [formGroup]="form">
+      <h2 class="ll-h2">Configure SOS &amp; Blood Type</h2>
+      <p class="ll-sub">Select urgency tier and clinical indication. Submitting reserves matched local units (FEFO) atomically.</p>
+
+      @if (error()) {
+        <div class="mt-4 rounded-lg border border-danger bg-[#fff1f1] px-4 py-3 text-[13px] font-medium text-danger-ink">{{ error() }}</div>
+      }
+
+      <hr class="ll-hr">
+
+      <label class="ll-label">Urgency Tier</label>
+      <div class="grid grid-cols-3 gap-3 max-[700px]:grid-cols-1">
+        @for (tier of tiers; track tier.code) {
+          <button type="button" [class]="tierClass(tier.code)" (click)="selectTier(tier.code)">{{ tier.label }}</button>
+        }
+      </div>
+
+      <div class="mt-6 grid grid-cols-2 gap-4">
+        <div>
+          <label class="ll-label" for="requestingFacilityId">Requesting Facility ID</label>
+          <input id="requestingFacilityId" type="number" min="1" class="ll-field ll-field-mono" formControlName="requestingFacilityId">
+        </div>
+        <div>
+          <label class="ll-label" for="patientCode">Patient / Case Code</label>
+          <input id="patientCode" class="ll-field ll-field-mono" formControlName="patientCode">
+        </div>
+        <div>
+          <label class="ll-label" for="aboGroup">ABO / Rh Factor</label>
+          <div class="grid grid-cols-2 gap-3">
+            <select id="aboGroup" class="ll-field ll-select" formControlName="aboGroup">
+              @for (abo of aboGroups; track abo) {
+                <option [value]="abo">{{ abo }}</option>
+              }
+            </select>
+            <select id="rhFactor" class="ll-field ll-select" formControlName="rhFactor">
+              @for (rh of rhFactors; track rh.value) {
+                <option [value]="rh.value">{{ rh.label }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="ll-label" for="componentType">Component &amp; Units</label>
+          <div class="grid grid-cols-[1fr_92px] gap-3">
+            <select id="componentType" class="ll-field ll-select" formControlName="componentType">
+              @for (component of components; track component) {
+                <option [value]="component">{{ component }}</option>
+              }
+            </select>
+            <input id="quantityRequested" type="number" min="1" max="100" class="ll-field ll-field-mono" formControlName="quantityRequested">
+          </div>
+        </div>
+        <div>
+          <label class="ll-label" for="wardName">Ward / Theatre</label>
+          <input id="wardName" class="ll-field" formControlName="wardName">
+        </div>
+        <div>
+          <label class="ll-label" for="clinicalIndication">Clinical Indication</label>
+          <input id="clinicalIndication" class="ll-field" formControlName="clinicalIndication">
+        </div>
+      </div>
+
+      <hr class="ll-hr">
+
+      <div class="mb-6 rounded-xl border border-[#bbf7d0] bg-success-soft p-6">
+        <div class="flex items-start gap-3">
+          <svg lucideIcon="lock" [size]="22" [strokeWidth]="2" class="shrink-0 text-[#14532d]"></svg>
+          <div class="flex-1">
+            <b class="text-[20px] font-semibold text-[#14532d]">{{ lockTitle() }}</b>
+            @if (isPartial()) {
+              <div class="mt-2">
+                <a routerLink="/hospital/sos-triage" [queryParams]="{ requisitionId: result()?.requisition?.requisition_id }" class="inline-flex items-center rounded-full bg-[#166534] px-3 py-1.5 text-[12px] font-semibold text-white">
+                  Triaged by SOS Agent
+                </a>
+              </div>
+            }
+            <p class="mt-2 font-mono text-[12px] leading-[1.6] text-success-ink">
+              @if (result()) {
+                Reserved unit IDs: {{ result()!.reserved_unit_ids.length ? result()!.reserved_unit_ids.join(', ') : 'none' }}
+              } @else {
+                Submit to reserve available local units (FEFO, SKIP LOCKED).
+              }
+            </p>
+            <p class="mt-2 font-mono text-[11px] text-muted">Idempotency key: {{ idempotencyKey() }}</p>
+          </div>
+          <span class="ll-pill ll-pill-solid-green">{{ result() ? result()!.requisition.status : 'READY' }}</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="font-mono text-[12px] text-muted">
+          @if (sos.lastEvent()) {
+            sos:dispatched received · requisition #{{ sos.lastEvent()!.requisition_id }}
+          } @else {
+            Waiting for <code>sos:dispatched</code> Socket.IO event…
+          }
+        </div>
+        <button type="button" class="ll-btn ll-btn-primary" [disabled]="pending()" (click)="confirm()">
+          {{ pending() ? 'Dispatching…' : 'Confirm SOS Dispatch' }}
+        </button>
+      </div>
+    </section>
+
+    <aside class="ll-card-tight">
+      <div class="flex items-center justify-between gap-3">
+        <h3 class="text-[16px] font-semibold">Dispatch Result</h3>
+        <span class="font-mono text-[12px] font-semibold text-maroon">{{ form.controls.aboGroup.value }}{{ form.controls.rhFactor.value === 'NEG' ? '-' : '+' }} {{ form.controls.componentType.value }}</span>
+      </div>
+
+      @if (result()) {
+        <div class="ll-state mt-4">
+          <div><span class="k">requisition_id:</span> <span class="n">{{ result()!.requisition.requisition_id }}</span></div>
+          <div><span class="k">status:</span> <span class="s">"{{ result()!.requisition.status }}"</span></div>
+          <div><span class="k">quantity_requested:</span> <span class="n">{{ result()!.requisition.quantity_requested }}</span></div>
+          <div><span class="k">quantity_fulfilled:</span> <span class="n">{{ result()!.requisition.quantity_fulfilled }}</span></div>
+          <div><span class="k">reserved_unit_ids:</span> <span class="n">[{{ result()!.reserved_unit_ids.join(', ') }}]</span></div>
+          <div><span class="k">idempotentReplay:</span> <span class="n">{{ result()!.idempotentReplay }}</span></div>
+        </div>
+        <a routerLink="/hospital/sos-triage" [queryParams]="{ requisitionId: result()!.requisition.requisition_id }" class="ll-btn ll-btn-teal mt-4 w-full">
+          Open SOS Triage Agent
+        </a>
+      } @else {
+        <p class="ll-sub mt-4">No requisition submitted yet. The live Socket.IO event will appear after a successful Emergency SOS.</p>
+      }
+
+      @if (sos.lastEvent()) {
+        <hr class="ll-hr">
+        <h4 class="text-[14px] font-semibold">Last sos:dispatched</h4>
+        <div class="mt-3 rounded-xl border border-line bg-surface p-4 font-mono text-[12px]">
+          <div>req #{{ sos.lastEvent()!.requisition_id }} · {{ sos.lastEvent()!.status }}</div>
+          <div class="mt-1 text-muted">reserved: [{{ sos.lastEvent()!.reserved_unit_ids.join(', ') }}]</div>
+        </div>
+      }
+    </aside>
+  </div>
+</app-portal-shell>

@@ -1,0 +1,150 @@
+<app-portal-shell [portal]="shellPortal()" title="SOS Triage" badge="Emergency" badgeTone="red" extraBadge="AI Agent" [meta]="meta()">
+  <div class="grid grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] items-start gap-6 max-[1100px]:grid-cols-1">
+    <section class="ll-card">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="ll-pill ll-pill-red">Emergency O- SOS</span>
+          <h2 class="mt-4 text-[22px] font-semibold">Run SOS triage for a requisition</h2>
+          <p class="ll-sub">Backend endpoint: <span class="font-mono">POST /api/v1/agents/sos-triage</span></p>
+        </div>
+        <span class="ll-pill" [class.ll-pill-amber]="state()?.status === 'AWAITING_APPROVAL'" [class.ll-pill-green]="state()?.status === 'APPROVED'" [class.ll-pill-red]="!state()">{{ state()?.status || 'NO RUN' }}</span>
+      </div>
+
+      @if (error()) {
+        <div class="mt-4 rounded-lg border border-danger bg-[#fff1f1] px-4 py-3 text-[13px] font-medium text-danger-ink">{{ error() }}</div>
+      }
+
+      <hr class="ll-hr">
+
+      <div class="grid grid-cols-[1fr_auto] items-end gap-3">
+        <div>
+          <label class="ll-label" for="requisitionId">Requisition ID</label>
+          <input id="requisitionId" type="number" min="1" class="ll-field ll-field-mono" [value]="requisitionId() || ''" (input)="setRequisitionId($any($event.target).value)">
+        </div>
+        <button type="button" class="ll-btn ll-btn-primary h-[42px]" [disabled]="pending()" (click)="runTriage()">
+          {{ pending() ? 'Running…' : 'Run Triage' }}
+        </button>
+      </div>
+
+      <div class="mt-5 grid grid-cols-3 gap-3 max-[700px]:grid-cols-1">
+        <div class="rounded-lg border border-line bg-surface p-4">
+          <div class="text-[12px] font-semibold uppercase tracking-[0.05em] text-muted">Local reserved</div>
+          <div class="mt-1 font-mono text-[24px] font-bold">{{ state()?.reserved_count ?? '—' }} / {{ state()?.requested_qty ?? '—' }}</div>
+          <div class="mt-2 h-2 rounded-full bg-[#e5e7eb]"><div class="h-2 rounded-full bg-teal" [style.width.%]="progressPct()"></div></div>
+        </div>
+        <div class="rounded-lg border border-line bg-surface p-4">
+          <div class="text-[12px] font-semibold uppercase tracking-[0.05em] text-muted">Shortfall</div>
+          <div class="mt-1 font-mono text-[24px] font-bold text-maroon">{{ state() ? shortfall() : '—' }}</div>
+          <div class="mt-2 text-[12px] text-muted">{{ state()?.component_type || 'component' }} · {{ state()?.abo_group || '?' }}{{ state()?.rh_factor === 'NEG' ? '-' : state()?.rh_factor === 'POS' ? '+' : '' }}</div>
+        </div>
+        <div class="rounded-lg border border-line bg-surface p-4">
+          <div class="text-[12px] font-semibold uppercase tracking-[0.05em] text-muted">Triage ID</div>
+          <div class="mt-1 break-all font-mono text-[14px] font-bold">{{ state()?.triage_id || '—' }}</div>
+          <div class="mt-2 text-[12px] text-muted">{{ state()?.request_type || 'EMERGENCY_SOS' }}</div>
+        </div>
+      </div>
+
+      <hr class="ll-hr">
+
+      <h3 class="ll-h3">Agent Timeline</h3>
+      <div class="ll-steps mt-4">
+        @for (action of state()?.actions ?? []; track $index) {
+          <div class="ll-step done">
+            <div class="ll-dot"><svg lucideIcon="check" [size]="16" [strokeWidth]="2.2"></svg></div>
+            <div>
+              <b class="block text-[14px] font-semibold">{{ action.node }}</b>
+              <small class="text-[12px] text-muted">
+                @if (action.result) { {{ action.result | json }} }
+                @if (action.count !== undefined) { count={{ action.count }} }
+                @if (action.shortfall !== undefined) { shortfall={{ action.shortfall }} }
+                @if (action.approved !== undefined) { approved={{ action.approved }} }
+              </small>
+            </div>
+          </div>
+        } @empty {
+          <p class="ll-sub">No agent run yet.</p>
+        }
+      </div>
+
+      <div class="mt-6 rounded-xl border border-line bg-surface p-5">
+        <h3 class="ll-h3">Neighbor Banks (read-only lookup)</h3>
+        <div class="mt-3 overflow-x-auto">
+          <table class="ll-tbl">
+            <thead>
+              <tr>
+                <th>Bank</th>
+                <th>City</th>
+                <th>Distance</th>
+                <th>Available</th>
+                <th>Earliest Expiry</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (bank of state()?.neighbor_banks ?? []; track bank.facility_id) {
+                <tr>
+                  <td class="font-semibold">{{ bank.facility_name }}</td>
+                  <td>{{ bank.city }}</td>
+                  <td class="font-mono">{{ bank.distance_km }} km</td>
+                  <td class="font-mono font-semibold">{{ bank.available_units }}</td>
+                  <td class="font-mono text-[12px]">{{ bank.earliest_expiry || '—' }}</td>
+                </tr>
+              }               @empty {
+                <tr><td colspan="5" class="text-muted">{{ state() ? 'No nearby banks with matching stock.' : 'Run triage to load neighbor banks.' }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="ll-card">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="ll-h3">Escalation Plan (Human Approval Required)</h2>
+          <p class="ll-sub">The agent drafts. The hospital staff approves. No external broadcast happens automatically.</p>
+        </div>
+        <span class="ll-pill ll-pill-red ll-pill-mono">HUMAN GATE</span>
+      </div>
+
+      <div class="mt-4 flex gap-2">
+        <button type="button" class="ll-btn ll-btn-sm" [class.ll-btn-ghost]="noticeLang() === 'en'" [class.ll-btn-gray]="noticeLang() !== 'en'" (click)="setNoticeLang('en')">EN</button>
+        <button type="button" class="ll-btn ll-btn-sm" [class.ll-btn-ghost]="noticeLang() === 'fr'" [class.ll-btn-gray]="noticeLang() !== 'fr'" (click)="setNoticeLang('fr')">FR</button>
+      </div>
+
+      <div class="ll-state mt-4 whitespace-pre-wrap">{{ noticeText() }}</div>
+
+      <div class="mt-4 flex items-center gap-2 rounded-lg border border-[#fde68a] bg-warning-soft px-3.5 py-3 text-[12px] text-warning-ink">
+        <svg lucideIcon="shield-exclamation-point" [size]="14" [strokeWidth]="2" class="mt-0.5 shrink-0"></svg>
+        Approving sends the approval to the backend agent endpoint. No donor broadcast is triggered by this UI.
+      </div>
+
+      @if (state()?.status === 'AWAITING_APPROVAL' && !canApproveRole()) {
+        <p class="mt-4 text-[12px] font-medium text-muted">
+          Hospital staff or an administrator must approve or reject this escalation. Lab technicians can run triage only.
+        </p>
+      }
+
+      <div class="mt-4 flex items-center justify-between gap-4">
+        <button type="button" class="ll-btn ll-btn-ghost" [disabled]="!canApprove()" (click)="approve(false)">Reject</button>
+        <button type="button" class="ll-btn ll-btn-primary" [disabled]="!canApprove()" (click)="approve(true)">
+          <svg lucideIcon="send" [size]="16" [strokeWidth]="2"></svg>
+          Approve &amp; Send Escalation
+        </button>
+      </div>
+
+      @if (state()) {
+        <hr class="ll-hr">
+        <h3 class="ll-h3">State (JSON)</h3>
+        <div class="ll-state mt-4">{{ state() | json }}</div>
+      }
+
+      <div class="mt-4">
+        @if (isLabContext()) {
+          <a routerLink="/lab/tti-screening" class="text-[13px] font-semibold text-teal hover:underline">← Back to TTI Screening</a>
+        } @else {
+          <a routerLink="/hospital/sos-requisition" class="text-[13px] font-semibold text-teal hover:underline">← Back to SOS Requisition</a>
+        }
+      </div>
+    </section>
+  </div>
+</app-portal-shell>

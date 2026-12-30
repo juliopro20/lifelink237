@@ -20,7 +20,17 @@ declare global {
   }
 }
 
-const jwks = createRemoteJWKSet(new URL(`${env.cognitoIssuer}/.well-known/jwks.json`));
+let jwks: ReturnType<typeof createRemoteJWKSet> | null = null;
+
+function getJwks() {
+  if (!jwks) {
+    if (!env.cognitoIssuer) {
+      throw new Error('COGNITO_ISSUER is not configured');
+    }
+    jwks = createRemoteJWKSet(new URL(`${env.cognitoIssuer}/.well-known/jwks.json`));
+  }
+  return jwks;
+}
 
 function resolveRole(groups: string[]): AppRole {
   if (groups.includes('ADMIN')) return 'ADMIN';
@@ -38,7 +48,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
 
   try {
     const token = header.slice(7);
-    const { payload } = await jwtVerify(token, jwks, {
+    const { payload } = await jwtVerify(token, getJwks(), {
       issuer: env.cognitoIssuer,
     });
 

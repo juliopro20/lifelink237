@@ -7,7 +7,11 @@ export const env = {
   awsRegion: process.env.AWS_REGION ?? 'eu-west-3',
   cognitoUserPoolId: process.env.COGNITO_USER_POOL_ID ?? '',
   cognitoClientId: process.env.COGNITO_CLIENT_ID ?? '',
-  cognitoIssuer: process.env.COGNITO_ISSUER ?? '',
+  cognitoIssuer:
+    process.env.COGNITO_ISSUER ||
+    (process.env.COGNITO_USER_POOL_ID
+      ? `https://cognito-idp.${process.env.AWS_REGION ?? 'eu-west-3'}.amazonaws.com/${process.env.COGNITO_USER_POOL_ID}`
+      : ''),
   db: {
     host: process.env.DB_HOST ?? 'localhost',
     port: Number(process.env.DB_PORT ?? 3306),
@@ -23,6 +27,7 @@ export const pool = mysql.createPool({
   database: env.db.database,
   user: env.db.user,
   password: env.db.password,
+  allowPublicKeyRetrieval: true,
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,

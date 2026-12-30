@@ -1,0 +1,132 @@
+<app-portal-shell portal="lab" title="5-Marker TTI Screening &amp; Dual-Verification Console" badge="Screening" [meta]="meta()">
+  <div class="flex flex-col gap-6">
+    @if (tti()?.status === 'QUARANTINED_DISCARD') {
+      <div class="flex items-center gap-3.5 rounded-xl border border-[#fecaca] bg-danger-soft px-6 py-5 text-[#7f1d1d]">
+        <svg lucideIcon="lock" [size]="22" [strokeWidth]="2" class="shrink-0 text-danger-ink"></svg>
+        <div class="flex-1">
+          Unit <b class="font-mono">#{{ tti()!.unit_id }}</b> flagged reactive. Automatic
+          <b class="font-mono">QUARANTINED_DISCARD</b> lock enforced. Release disabled.
+        </div>
+        <span class="ll-pill ll-pill-solid-red ll-pill-mono">QUARANTINED_DISCARD</span>
+      </div>
+    }
+
+    @if (error()) {
+      <div class="rounded-lg border border-danger bg-[#fff1f1] px-4 py-3 text-[13px] font-medium text-danger-ink">{{ error() }}</div>
+    }
+
+    <section class="ll-card" [formGroup]="form">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-[22px] font-semibold">Serological &amp; 5-Marker TTI Assay</h2>
+          <p class="ll-sub">HIV 1/2, HBV, HCV, Syphilis, and Malaria. Any reactive marker locks the unit.</p>
+        </div>
+        <span class="ll-pill ll-pill-mint mt-1">5-Marker</span>
+      </div>
+
+      <hr class="ll-hr">
+
+      <div class="grid grid-cols-[160px_1fr] items-end gap-4 max-[700px]:grid-cols-1">
+        <div>
+          <label class="ll-label" for="unitId">Blood Unit ID</label>
+          <input id="unitId" type="number" min="1" class="ll-field ll-field-mono" formControlName="unitId">
+        </div>
+        <div class="text-[13px] text-muted">
+          Tech 1 submits 5 markers. Tech 2 co-signs after re-authentication with a different Cognito account.
+        </div>
+      </div>
+
+      <div class="mt-5 overflow-x-auto">
+        <table class="ll-tbl">
+          <thead>
+            <tr>
+              <th>Marker</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (marker of markers; track marker.key) {
+              <tr>
+                <td class="font-semibold">{{ marker.label }}</td>
+                <td>
+                  <select class="ll-field ll-field-mono ll-select max-w-[220px]" [formControlName]="marker.key">
+                    <option value="NON_REACTIVE">NON_REACTIVE</option>
+                    <option value="REACTIVE">REACTIVE</option>
+                  </select>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-5 flex justify-end">
+        <button type="button" class="ll-btn ll-btn-teal" [disabled]="pending()" (click)="submitTech1()">
+          {{ pending() ? 'Submitting…' : 'Submit Tech 1 Assay' }}
+        </button>
+      </div>
+    </section>
+
+    <section class="ll-card">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-[22px] font-semibold">Dual-Technician Verification Sign-Off</h2>
+          <p class="ll-sub">Two distinct Cognito technician identities are mandatory before release.</p>
+        </div>
+        <span class="ll-pill mt-1" [class.ll-pill-green]="tti()?.status === 'AVAILABLE'" [class.ll-pill-amber]="tti()?.status === 'TTI_PENDING'" [class.ll-pill-red]="tti()?.status === 'QUARANTINED_DISCARD'">
+          {{ tti() ? tti()!.status : 'No TTI record yet' }}
+        </span>
+      </div>
+
+      <hr class="ll-hr">
+
+      <div class="grid grid-cols-2 gap-6 max-[1100px]:grid-cols-1">
+        <div class="rounded-xl border-2 border-teal bg-white p-6">
+          <div class="flex items-center justify-between">
+            <small class="text-[12px] font-medium text-teal">Technician 1 · Primary Assay</small>
+            @if (tti()) {
+              <svg lucideIcon="circle-check" [size]="22" [strokeWidth]="2" class="text-teal"></svg>
+            }
+          </div>
+          <h4 class="mb-1.5 mt-1.5 text-[18px] font-semibold break-all">{{ tti()?.screened_by_tech1_id || 'Awaiting submission' }}</h4>
+          <div class="font-mono text-[12px] text-muted">{{ tti()?.overall_outcome || '—' }}</div>
+        </div>
+
+        <div class="rounded-xl border border-line bg-white p-6" [class.border-2]="tti()?.status === 'AVAILABLE'" [class.border-teal]="tti()?.status === 'AVAILABLE'">
+          <div class="flex items-center justify-between">
+            <small class="text-[12px] font-medium" [class.text-teal]="tti()?.status === 'AVAILABLE'" [class.text-muted]="tti()?.status !== 'AVAILABLE'">Technician 2 · Independent Co-Sign</small>
+            @if (tti()?.status === 'AVAILABLE') {
+              <span class="ll-pill ll-pill-green">Signed</span>
+            } @else {
+              <span class="ll-pill ll-pill-amber">Pending</span>
+            }
+          </div>
+
+          @if (canCoSign()) {
+            <div class="mt-3 text-[12px] text-muted">Signed in as <span class="font-mono">{{ auth.user()?.sub }}</span>. This account must be different from Tech 1.</div>
+            <div class="mt-3">
+              <button type="button" class="ll-btn ll-btn-teal h-10" [disabled]="pending()" (click)="coSign()">
+                {{ pending() ? 'Co-Signing…' : 'Co-Sign & Release' }}
+              </button>
+            </div>
+          }           @else if (sameUserBlocked()) {
+            <div class="mt-3 rounded-lg border border-danger bg-danger-soft px-4 py-3 text-[13px] font-medium text-danger-ink">
+              You are signed in as Tech 1. Switch to a different LAB_TECH or ADMIN account to co-sign.
+            </div>
+            <button type="button" (click)="switchAccount()" class="ll-btn ll-btn-ghost mt-3 inline-flex">
+              Switch Account
+            </button>
+          } @else if (tti()?.status === 'AVAILABLE') {
+            <h4 class="mb-1.5 mt-1.5 break-all text-[18px] font-semibold">{{ tti()!.verified_by_tech2_id }}</h4>
+            <div class="font-mono text-[12px] text-muted">Independent co-sign recorded</div>
+          } @else if (tti()?.status === 'QUARANTINED_DISCARD') {
+            <h4 class="mb-1.5 mt-1.5 text-[18px] font-semibold">Release locked</h4>
+            <div class="font-mono text-[12px] text-danger-ink">Reactive marker prevents co-sign and release</div>
+          } @else {
+            <div class="mt-3 text-[13px] text-muted">Submit Tech 1 assay first. Co-sign will appear when status is TTI_PENDING.</div>
+          }
+        </div>
+      </div>
+    </section>
+  </div>
+</app-portal-shell>

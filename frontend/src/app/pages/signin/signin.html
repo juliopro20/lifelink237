@@ -23,29 +23,32 @@
                 </li>
             </ul>
         </section>
-        <form class="rise d1" action="#" method="post">
+        <form class="rise d1" (submit)="submit($event)">
             <h2>Sign In to LifeLink 237</h2>
             <p>Select your operational role to access the regional blood grid.</p>
             <fieldset>
                 <legend>Operational role</legend>
-                <label><input type="radio" name="role" checked><span><span class="ms"
+                <label><input type="radio" name="role" [checked]="role() === 'HOSPITAL'" (change)="setRole('HOSPITAL')"><span><span class="ms"
                             aria-hidden="true">local_hospital</span>Hospital / Blood Bank</span></label>
-                <label><input type="radio" name="role"><span><span class="ms"
+                <label><input type="radio" name="role" [checked]="role() === 'COURIER'" (change)="setRole('COURIER')"><span><span class="ms"
                             aria-hidden="true">local_shipping</span>Bio-Courier</span></label>
-                <label><input type="radio" name="role"><span><span class="ms"
+                <label><input type="radio" name="role" [checked]="role() === 'DONOR'" (change)="setRole('DONOR')"><span><span class="ms"
                             aria-hidden="true">volunteer_activism</span>Voluntary Donor</span></label>
-                <label><input type="radio" name="role"><span><span class="ms"
+                <label><input type="radio" name="role" [checked]="role() === 'ADMIN'" (change)="setRole('ADMIN')"><span><span class="ms"
                             aria-hidden="true">account_balance</span>Ministry / NBTS</span></label>
             </fieldset>
             <label for="u">National ID / Staff Email / Donor Hash</label>
-            <input id="u" name="user" placeholder="LNK-23709 or dr.meka@minsante.cm" autocomplete="username" required>
+            <input id="u" name="user" [value]="email()" (input)="email.set($any($event.target).value)" placeholder="LNK-23709 or dr.meka@minsante.cm" autocomplete="username" required>
             <div class="row">
                 <label for="p">Password / PIN</label>
                 <a class="t" routerLink="/contact">Forgot credentials?</a>
             </div>
-            <input id="p" type="password" name="password" placeholder="••••••••••••" autocomplete="current-password" required>
-            <label class="check"><input type="checkbox" name="remember"> Remember this workstation (8h clinical session)</label>
-            <button class="btn">Sign In <span class="ms" aria-hidden="true">arrow_forward</span></button>
+            <input id="p" type="password" name="password" [value]="password()" (input)="password.set($any($event.target).value)" placeholder="••••••••••••" autocomplete="current-password" required>
+            <label class="check"><input type="checkbox" name="remember" [checked]="remember()" (change)="remember.set($any($event.target).checked)"> Remember this workstation (8h clinical session)</label>
+            @if (error()) {
+                <p class="mt-2 text-[13px] font-semibold text-[#8b1a1f]" role="alert">{{ error() }}</p>
+            }
+            <button class="btn" type="submit" [disabled]="pending()">{{ pending() ? 'Signing In…' : 'Sign In' }} <span class="ms" aria-hidden="true">arrow_forward</span></button>
             <p class="or">or</p>
             <button type="button" class="btn ghost"><span class="ms" aria-hidden="true">fingerprint</span> Sign in with Hardware FIDO2 / Biometric Token</button>
             <p class="or">New voluntary donor? <a class="red" routerLink="/contact"><b>Register for a Digital Donor Passport</b></a></p>

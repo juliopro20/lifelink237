@@ -1,1 +1,269 @@
-/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
+@import "@fontsource/jetbrains-mono/700.css";
+
+@theme {
+  --color-maroon: #8b1a1f;
+  --color-maroon-dark: #721419;
+  --color-maroon-soft: #fdeceb;
+  --color-teal: #0f766e;
+  --color-teal-dark: #0b5f58;
+  --color-mint: #ccfbf1;
+  --color-mint-soft: #effdfa;
+  --color-ink: #1e2a3a;
+  --color-muted: #64748b;
+  --color-line: #e5e7eb;
+  --color-surface: #f8fafb;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fee2e2;
+  --color-danger-ink: #991b1b;
+  --color-success: #15803d;
+  --color-success-soft: #dcfce7;
+  --color-success-ink: #166534;
+  --color-warning: #d97706;
+  --color-warning-soft: #fef3c7;
+  --color-warning-ink: #92400e;
+  --color-code-bg: #0f172a;
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    min-height: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-surface);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+}
+
+@layer components {
+  .ll-card {
+    @apply rounded-xl border border-line bg-white p-8;
+  }
+
+  .ll-card-tight {
+    @apply rounded-xl border border-line bg-white p-6;
+  }
+
+  .ll-h2 {
+    @apply text-[24px] font-semibold leading-tight tracking-[-0.01em];
+  }
+
+  .ll-h3 {
+    @apply text-[18px] font-semibold;
+  }
+
+  .ll-sub {
+    @apply mt-1 text-[15px] text-muted;
+  }
+
+  .ll-hr {
+    @apply my-5 h-px border-0 bg-line;
+  }
+
+  .ll-label {
+    @apply mb-1.5 block text-[14px] font-medium;
+  }
+
+  .ll-field {
+    @apply h-[42px] w-full rounded-lg border border-line bg-white px-3 outline-none transition focus:border-teal focus:ring-[3px] focus:ring-teal/15;
+  }
+
+  .ll-field-mono {
+    @apply font-mono text-[14px];
+  }
+
+  .ll-select {
+    @apply appearance-none bg-no-repeat pr-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 10px center;
+  }
+
+  .ll-btn {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-lg px-6 text-[14px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .ll-btn-primary {
+    @apply bg-maroon text-white hover:bg-maroon-dark;
+  }
+
+  .ll-btn-teal {
+    @apply bg-teal text-white hover:bg-teal-dark;
+  }
+
+  .ll-btn-ghost {
+    @apply border border-line bg-white hover:bg-surface;
+  }
+
+  .ll-btn-gray {
+    @apply bg-[#eef0f3] hover:bg-line;
+  }
+
+  .ll-btn-sm {
+    @apply h-8 rounded-lg px-3.5 text-[12px];
+  }
+
+  .ll-pill {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-[3px] text-[11px] font-semibold;
+  }
+
+  .ll-pill-mono {
+    @apply font-mono;
+  }
+
+  .ll-pill-mint {
+    @apply bg-mint text-teal;
+  }
+
+  .ll-pill-green {
+    @apply bg-success-soft text-success-ink;
+  }
+
+  .ll-pill-amber {
+    @apply bg-warning-soft text-warning-ink;
+  }
+
+  .ll-pill-red {
+    @apply bg-danger-soft text-danger-ink;
+  }
+
+  .ll-pill-solid-red {
+    @apply bg-danger text-white;
+  }
+
+  .ll-pill-solid-green {
+    @apply bg-success text-white;
+  }
+
+  .ll-pill-solid-maroon {
+    @apply bg-maroon text-white;
+  }
+
+  .ll-tbl {
+    @apply w-full border-collapse;
+  }
+
+  .ll-tbl th {
+    @apply bg-white px-4 py-3.5 text-left text-[12px] font-medium uppercase tracking-[0.02em] text-muted;
+  }
+
+  .ll-tbl td {
+    @apply border-t border-line px-4 py-3.5 align-middle;
+  }
+
+  .ll-steps {
+    @apply relative mt-6 grid grid-cols-4 max-[900px]:grid-cols-2;
+  }
+
+  .ll-step {
+    @apply relative pr-4;
+  }
+
+  .ll-step::after {
+    content: "";
+    @apply absolute left-11 right-2 top-[17px] h-[2px] bg-line;
+  }
+
+  .ll-step:last-child::after {
+    @apply hidden;
+  }
+
+  .ll-step.done::after {
+    @apply bg-teal;
+  }
+
+  .ll-dot {
+    @apply relative z-[1] grid h-9 w-9 place-items-center rounded-full border-2 border-line bg-white text-muted;
+  }
+
+  .ll-step.done .ll-dot {
+    @apply border-teal bg-teal text-white;
+  }
+
+  .ll-step.now .ll-dot {
+    @apply border-warning bg-warning-soft text-warning;
+    animation: ll-pulse 1.6s infinite;
+  }
+
+  .ll-state {
+    @apply mt-4 overflow-auto rounded-[10px] bg-code-bg p-4 font-mono text-[12px] leading-[1.7] text-[#cbd5e1];
+  }
+
+  .ll-state .k {
+    @apply text-[#7dd3fc];
+  }
+
+  .ll-state .s {
+    @apply text-[#86efac];
+  }
+
+  .ll-state .n {
+    @apply text-[#fcd34d];
+  }
+
+  .ll-log {
+    @apply mt-3 font-mono text-[12px] leading-[1.9];
+  }
+
+  .ll-log div {
+    @apply grid grid-cols-[78px_1fr_auto] gap-3 border-t border-line py-1.5;
+  }
+
+  .ll-log .t {
+    @apply text-muted;
+  }
+
+  .ll-log .a {
+    @apply font-semibold;
+  }
+
+  .ll-log .w {
+    @apply text-teal;
+  }
+
+  .ll-log .w.h {
+    @apply text-maroon;
+  }
+}
+
+@keyframes ll-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.35); }
+  100% { box-shadow: 0 0 0 12px rgba(217, 119, 6, 0); }
+}

@@ -1,0 +1,25 @@
+﻿# env / secrets
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+
+# deps / build
+node_modules/
+dist/
+build/
+.angular/
+__pycache__/
+*.pyc
+
+# logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# python venv
+.venv/
+backend/lab-service/.venv/
